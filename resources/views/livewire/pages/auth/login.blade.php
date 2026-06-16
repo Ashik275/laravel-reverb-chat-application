@@ -28,44 +28,101 @@ new #[Layout('layouts.guest')] class extends Component
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form wire:submit="login">
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="form.email" id="email" class="block mt-1 w-full" type="email" name="email" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('form.email')" class="mt-2" />
+  <form wire:submit="login" class="space-y-5">
+
+    <!-- Email -->
+    <div>
+        <x-input-label
+            for="email"
+            :value="__('Email Address')"
+            class="text-gray-700 font-medium"
+        />
+
+        <div class="relative mt-2">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                ✉️
+            </span>
+
+            <x-text-input
+                wire:model="form.email"
+                id="email"
+                type="email"
+                name="email"
+                required
+                autofocus
+                autocomplete="username"
+                placeholder="Enter your email"
+                class="w-full pl-12 py-3 rounded-xl border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+            />
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+        <x-input-error :messages="$errors->get('form.email')" class="mt-2" />
+    </div>
 
-            <x-text-input wire:model="form.password" id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
+    <!-- Password -->
+    <div>
+        <x-input-label
+            for="password"
+            :value="__('Password')"
+            class="text-gray-700 font-medium"
+        />
 
-            <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
+        <div class="relative mt-2">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                🔒
+            </span>
+
+            <x-text-input
+                wire:model="form.password"
+                id="password"
+                type="password"
+                name="password"
+                required
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                class="w-full pl-12 py-3 rounded-xl border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+            />
         </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember" class="inline-flex items-center">
-                <input wire:model="form.remember" id="remember" type="checkbox" class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800" name="remember">
-                <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
-            </label>
-        </div>
+        <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
+    </div>
 
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('password.request') }}" wire:navigate>
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
+    <!-- Remember + Forgot -->
+    <div class="flex items-center justify-between">
 
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
-    </form>
+        <label for="remember" class="flex items-center gap-2">
+            <input
+                wire:model="form.remember"
+                id="remember"
+                type="checkbox"
+                name="remember"
+                class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+            >
+
+            <span class="text-sm text-gray-600">
+                Remember me
+            </span>
+        </label>
+
+        @if (Route::has('password.request'))
+            <a
+                href="{{ route('password.request') }}"
+                wire:navigate
+                class="text-sm font-medium text-indigo-600 hover:text-indigo-800"
+            >
+                Forgot Password?
+            </a>
+        @endif
+
+    </div>
+
+    <!-- Login Button -->
+    <button
+        type="submit"
+        class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl hover:scale-[1.02] transition duration-300"
+    >
+        Login →
+    </button>
+
+</form>
 </div>

@@ -4,7 +4,7 @@ use App\Http\Controllers\ChatController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome');
+Route::view('/', 'home');
 
 Route::get('/dashboard', function () {
     $users = User::where('id', '!=', auth()->user()->id)->get();
