@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Chat;
 
+use App\Events\MessageSendEvent;
 use App\Models\Message;
 use App\Models\User;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class ChatComponent extends Component
@@ -28,19 +30,19 @@ class ChatComponent extends Component
         $messages = Message::where(function ($query) {
             $query->where('sender_id', $this->sender_id)
                 ->where('receiver_id', $this->receiver_id);
-        })->orwhere(function($query){
-             $query->where('sender_id', $this->receiver_id)
+        })->orwhere(function ($query) {
+            $query->where('sender_id', $this->receiver_id)
                 ->where('receiver_id', $this->sender_id);
         })
-        ->with('sender:id,name','receiver:id,name')
-        ->get();
+            ->with('sender:id,name', 'receiver:id,name')
+            ->get();
 
 
-        foreach($messages as $message){
+        foreach ($messages as $message) {
             $this->appendChatMessage($message);
         }
 
-        dd($this->messages);
+
 
         $this->user = User::whereId($user_id)->first();
     }
@@ -53,16 +55,31 @@ class ChatComponent extends Component
         $chatMessage->message = $this->message;
 
         $chatMessage->save();
+        $this->appendChatMessage($chatMessage);
+        broadcast(new MessageSendEvent($chatMessage))->toOthers();
 
         $this->message = '';
     }
 
-    public function appendChatMessage($message){
-        $this->messages[]=[
-            'id'=> $message->id,
-            'message'=> $message->message,
-            'sender'=> $message->sender->name,
-            'receiver'=> $message->receiver->name,
+    #[On('echo-private:chat-channel.{sender_id},MessageSendEvent')]
+
+    public function listenForMessage($event)
+    {
+        $chatMessage = Message::whereId($event['message']['id'])
+            ->with('sender:id,name', 'receiver:id,name')
+            ->first();
+
+        $this->appendChatMessage($chatMessage);
+    }
+
+    public function appendChatMessage($message)
+    {
+        $this->messages[] = [
+            'id' => $message->id,
+            'message' => $message->message,
+            'created_at' => $message->created_at,
+            'sender' => $message->sender->name,
+            'receiver' => $message->receiver->name,
         ];
     }
 }
